@@ -41,7 +41,7 @@ namespace :idna do
 
     filename = "IdnaTestV2.txt"
     version = ENV.fetch("VERSION", URI::IDNA::UNICODE_VERSION)
-    url = UnicodeData::UTS46_URL % ({ version: version, filename: filename })
+    url = format(UnicodeData::UTS46_URL, version: version, filename: filename)
 
     io = URI.parse(url).open
     File.write(File.join(__dir__, "..", "spec", "data", filename), io.read)
