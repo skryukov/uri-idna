@@ -11,6 +11,7 @@ module URI
       module ContextJ
         class << self
           CONTEXTJ_REGEX = Regexp.new("[#{CODEPOINT_CLASSES['CONTEXTJ']}]").freeze
+          VIRAMA_COMBINING_CLASSES_REGEX = Regexp.new(VIRAMA_COMBINING_CLASSES).freeze
 
           def call(label)
             return if label.ascii_only?
@@ -29,7 +30,7 @@ module URI
             case label[pos]
               # https://datatracker.ietf.org/doc/html/rfc5892#appendix-A.1
             when "\u200c"
-              return true if pos > 0 && VIRAMA_COMBINING_CLASSES.match?(label[pos - 1])
+              return true if pos > 0 && VIRAMA_COMBINING_CLASSES_REGEX.match?(label[pos - 1])
 
               ok = false
               (pos - 1).downto(0) do |i|
@@ -47,7 +48,7 @@ module URI
               end
               # https://datatracker.ietf.org/doc/html/rfc5892#appendix-A.2
             when "\u200d"
-              return VIRAMA_COMBINING_CLASSES.match?(label[pos - 1]) if pos > 0
+              return VIRAMA_COMBINING_CLASSES_REGEX.match?(label[pos - 1]) if pos > 0
             end
             false
           end
