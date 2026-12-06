@@ -29,11 +29,15 @@ RSpec.describe URI::IDNA::Validation::ContextJ do
     it_behaves_like "invalid", jt_0x54 + zwnj + jt_0x52
     it_behaves_like "invalid", jt_0x55 + zwnj + jt_0x52
     it_behaves_like "invalid", jt_0x4c + zwnj + jt_0x55
+    it_behaves_like "invalid", "(#{zwnj}"
+    it_behaves_like "invalid", "|#{zwnj}"
   end
 
   describe "RFC 5892 Appendix A.2 (Zero Width Joiner)" do
     it_behaves_like "valid", virama + zwj
     it_behaves_like "invalid", zwj
+    it_behaves_like "invalid", "[#{zwj}"
+    it_behaves_like "invalid", ".#{zwj}"
     it_behaves_like "invalid", latin + zwj
   end
 end
