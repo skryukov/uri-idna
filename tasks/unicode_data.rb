@@ -141,7 +141,7 @@ class UnicodeData
       return read_data_file(File.open(cache_file)) if File.file?(cache_file)
     end
     version_path = version_path == "latest" ? "UCD/#{@version}" : @version
-    url = url_base % ({ version: version_path, filename: filename })
+    url = format(url_base, version: version_path, filename: filename)
     io = URI.parse(url).open
     if cache_file
       FileUtils.mkdir_p(File.dirname(cache_file))
