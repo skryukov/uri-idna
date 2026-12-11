@@ -111,7 +111,8 @@ class CodePoint
   end
 
   def joining_type
-    ucdata.ucd_as[value]
+    # ArabicShaping.txt gives unlisted Mn, Me, and Cf characters the joining type T.
+    ucdata.ucd_as.fetch(value) { "T" if %w[Mn Me Cf].include?(general_category) }
   end
 
   def char

@@ -26,6 +26,15 @@ RSpec.describe URI::IDNA do
       end
     end
 
+    context "with the two ZWNJs from Libidn2's lookup test" do
+      # https://gitlab.com/libidn/libidn2/-/blob/v2.3.8/tests/test-lookup.c#L729-733
+      let(:input) { "\u0628\u200C\u0627\u200C\u0627" }
+
+      it "rejects the second ZWNJ after a right-joining alef" do
+        expect { lookup }.to raise_error(URI::IDNA::InvalidCodepointContextError, /U\+200C at position 4\b/)
+      end
+    end
+
     context "with options" do
       let(:input) { "34--hyphens.com" }
       let(:options) { { check_hyphens: false } }
