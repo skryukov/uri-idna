@@ -154,6 +154,16 @@ RSpec.describe URI::IDNA do
       end
     end
 
+    context "when STD3 rules are disabled" do
+      # https://github.com/unicode-org/icu/blob/release-78.3/icu4c/source/test/intltest/uts46test.cpp#L245-L249
+      let(:input) { "a z.xn--4db.edu" }
+      let(:options) { { use_std3_ascii_rules: false } }
+
+      it "rejects a space in a left-to-right label of a Bidi domain" do
+        expect { to_ascii }.to raise_error(URI::IDNA::BidiError)
+      end
+    end
+
     context "with options" do
       let(:input) { "34--hyphens.com" }
       let(:options) { { check_hyphens: false } }
