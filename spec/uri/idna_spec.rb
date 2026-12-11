@@ -213,5 +213,41 @@ RSpec.describe URI::IDNA do
 
       it { is_expected.to eq(input) }
     end
+
+    context "when the result is empty" do
+      ["", "\u00AD"].each do |domain|
+        it "raises an error for #{domain.dump}" do
+          expect { described_class.whatwg_to_ascii(domain, be_strict: false) }
+            .to raise_error(URI::IDNA::Error, "Empty domain")
+        end
+      end
+
+      it "doesn't raise an error for empty labels" do
+        expect(described_class.whatwg_to_ascii("..", be_strict: false)).to eq("..")
+      end
+    end
+
+    context "when the result contains a forbidden domain code point" do
+      # https://url.spec.whatwg.org/#forbidden-domain-code-point
+      [*"\u0000".."\u0020", *"#%/:<>?@[\\]^|".chars, "\u007F"].each do |char|
+        it "raises an error for #{char.dump}" do
+          expect { described_class.whatwg_to_ascii("a#{char}b", be_strict: false) }
+            .to raise_error(URI::IDNA::InvalidCodepointError)
+        end
+      end
+
+      # These are mapped to "%", "a b" and "a/c"
+      ["\uFF05", "a\u00A0b", "\u2100"].each do |domain|
+        it "raises an error for #{domain.dump}" do
+          expect { described_class.whatwg_to_ascii(domain, be_strict: false) }
+            .to raise_error(URI::IDNA::InvalidCodepointError)
+        end
+      end
+
+      it "doesn't raise an error for other ASCII code points" do
+        domain = "!\"$&'()*+,-;=_`{}~"
+        expect(described_class.whatwg_to_ascii(domain, be_strict: false)).to eq(domain)
+      end
+    end
   end
 end
