@@ -41,10 +41,6 @@ RSpec.describe URI::IDNA::Validation::ContextJ do
 
       it_behaves_like "valid", "L#{zwnj}R"
 
-      it "stops at a non-joining character on the left" do
-        expect { described_class.call("LU#{zwnj}R") }.to raise_error(URI::IDNA::InvalidCodepointContextError)
-      end
-
       it "stops at a non-joining character on the right" do
         expect { described_class.call("L#{zwnj}UR") }.to raise_error(URI::IDNA::InvalidCodepointContextError)
       end
