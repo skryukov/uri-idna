@@ -32,23 +32,21 @@ module URI
             when "\u200c"
               return true if pos > 0 && VIRAMA_COMBINING_CLASSES_REGEX.match?(label[pos - 1])
 
-              ok = false
-              (pos - 1).downto(0) do |i|
-                joining_type = JOINING_TYPES[label[i]]
-                if [0x4c, 0x44].include?(joining_type)
-                  ok = true
-                  break
-                end
-              end
-              return false unless ok
-
-              (pos + 1).upto(label.length - 1) do |i|
-                joining_type = JOINING_TYPES[label[i]]
-                return true if [0x52, 0x44].include?(joining_type)
-              end
+              return joins?(label, (pos - 1).downto(0), "L".ord) &&
+                     joins?(label, (pos + 1).upto(label.length - 1), "R".ord)
               # https://datatracker.ietf.org/doc/html/rfc5892#appendix-A.2
             when "\u200d"
               return VIRAMA_COMBINING_CLASSES_REGEX.match?(label[pos - 1]) if pos > 0
+            end
+            false
+          end
+
+          def joins?(label, positions, joining_type)
+            positions.each do |i|
+              type = JOINING_TYPES[label[i]]
+              next if type == "T".ord
+
+              return type == joining_type || type == "D".ord
             end
             false
           end
