@@ -10,6 +10,7 @@ module URI
       # https://datatracker.ietf.org/doc/html/rfc5893#section-2
       module Bidi
         class << self
+          BIDI_DOMAIN = Regexp.new("#{BIDI_CLASSES['RTL']}|#{BIDI_CLASSES['AN']}").freeze
           BIDI_R1_RTL = Regexp.new(BIDI_CLASSES["RTL"]).freeze
           BIDI_R1_LTR = Regexp.new(BIDI_CLASSES["L"]).freeze
           BIDI_R2 = Regexp.new("#{BIDI_CLASSES['L']}|#{BIDI_CLASSES['UNUSED']}").freeze
@@ -18,7 +19,7 @@ module URI
           ).freeze
           BIDI_R4_EN = Regexp.new(BIDI_CLASSES["EN"]).freeze
           BIDI_R4_AN = Regexp.new(BIDI_CLASSES["AN"]).freeze
-          BIDI_R5 = Regexp.new("#{BIDI_CLASSES['RTL']}|#{BIDI_CLASSES['AN']}").freeze
+          BIDI_R5 = Regexp.new("#{BIDI_DOMAIN.source}|#{BIDI_CLASSES['UNUSED']}").freeze
           BIDI_R6 = Regexp.new("(?:#{"#{BIDI_CLASSES['L']}|#{BIDI_CLASSES['EN']}"})#{BIDI_CLASSES['NSM']}*\\z").freeze
 
           def call(label)
@@ -64,7 +65,7 @@ module URI
               end
               next if label.ascii_only?
 
-              return true if label.match?(BIDI_R5)
+              return true if label.match?(BIDI_DOMAIN)
             end
 
             false
