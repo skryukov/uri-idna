@@ -34,16 +34,10 @@ RSpec.describe URI::IDNA::Validation::ContextJ do
     it_behaves_like "invalid", "(#{zwnj}"
     it_behaves_like "invalid", "|#{zwnj}"
 
-    context "with joining types represented by their initials" do
-      before do
-        stub_const("URI::IDNA::JOINING_TYPES", { "L" => "L".ord, "R" => "R".ord, "U" => "U".ord })
-      end
-
-      it_behaves_like "valid", "L#{zwnj}R"
-
-      it "stops at a non-joining character on the right" do
-        expect { described_class.call("L#{zwnj}UR") }.to raise_error(URI::IDNA::InvalidCodepointContextError)
-      end
+    it "stops at the non-joining Arabic number sign on the right" do
+      arabic_number_sign = "\u0600"
+      label = jt_0x44 + zwnj + arabic_number_sign + jt_0x52
+      expect { described_class.call(label) }.to raise_error(URI::IDNA::InvalidCodepointContextError)
     end
   end
 
