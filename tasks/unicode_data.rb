@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "open-uri"
 
 class UnicodeData
@@ -138,16 +139,18 @@ class UnicodeData
     cache_file = nil
     if @cache
       cache_file = File.expand_path(File.join(@cache, @version, filename), File.join(__dir__, ".."))
-      return read_data_file(File.open(cache_file)) if File.file?(cache_file)
+      return File.open(cache_file) { |io| read_data_file(io) } if File.file?(cache_file)
     end
     version_path = version_path == "latest" ? "UCD/#{@version}" : @version
     url = format(url_base, version: version_path, filename: filename)
-    io = URI.parse(url).open
-    if cache_file
-      FileUtils.mkdir_p(File.dirname(cache_file))
-      File.write(cache_file, io.read)
+    URI.parse(url).open do |io|
+      if cache_file
+        FileUtils.mkdir_p(File.dirname(cache_file))
+        File.write(cache_file, io.read)
+        io.rewind
+      end
+      read_data_file(io)
     end
-    read_data_file(io)
   end
 
   def inspect
