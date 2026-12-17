@@ -55,6 +55,23 @@ RSpec.describe URI::IDNA::UTS46::ToASCII do
     end
   end
 
+  context "with an A-label that decodes to a symbol that must be mapped" do
+    # It decodes to "a", U+00A0 (disallowed_STD3_mapped), "b"
+    let(:domain) { "xn--ab-1ca.com" }
+
+    it "raises an error" do
+      expect { call }.to raise_error(URI::IDNA::Error)
+    end
+
+    context "with use_std3_ascii_rules: false" do
+      let(:options) { { use_std3_ascii_rules: false } }
+
+      it "raises an error" do
+        expect { call }.to raise_error(URI::IDNA::Error)
+      end
+    end
+  end
+
   context "with hyphens on left side" do
     let(:domain) { "-hyphen.com" }
 
