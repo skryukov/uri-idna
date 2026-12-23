@@ -41,14 +41,10 @@ module URI
         ACE_PREFIX + Punycode.encode(label)
       end
 
-      def process_labels(domain)
+      def process_labels(domain, &block)
         labels, trailing_dot = split_domain(domain)
 
-        labels.map! do |label|
-          raise Error, "Empty label" if label.empty? && options.verify_dns_length?
-
-          yield label
-        end
+        labels.map!(&block)
 
         join_labels(labels, trailing_dot)
       end

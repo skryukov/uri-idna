@@ -43,6 +43,7 @@ module URI
           # See Processing step 4.2
           # https://www.unicode.org/reports/tr46/#ToASCII
           def check_length(label)
+            raise Error, "Empty label" if label.empty?
             raise Error, "Label too long" unless label.length < 64
           end
 

@@ -111,6 +111,14 @@ RSpec.describe URI::IDNA::Validation::Label do
       expect { check_length }.not_to raise_error
     end
 
+    context "when label is empty" do
+      let(:label) { "" }
+
+      it "raises an error" do
+        expect { check_length }.to raise_error(URI::IDNA::Error, "Empty label")
+      end
+    end
+
     context "when label is too long" do
       let(:label) { "a" * 64 }
 
