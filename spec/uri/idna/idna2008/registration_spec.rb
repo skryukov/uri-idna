@@ -187,6 +187,40 @@ RSpec.describe URI::IDNA::IDNA2008::Registration do
     end
   end
 
+  ["a..b", ".a", "a.."].each do |domain|
+    context "with an empty label in #{domain.inspect}" do
+      let(:ulabel) { domain }
+      let(:alabel) { domain }
+
+      it "raises an error" do
+        expect { call }.to raise_error(URI::IDNA::Error, "Empty label")
+        expect { call_ulabel }.to raise_error(URI::IDNA::Error, "Empty label")
+        expect { call_alabel }.to raise_error(URI::IDNA::Error, "Empty label")
+      end
+
+      context "with verify_dns_length: false" do
+        let(:options) { { verify_dns_length: false } }
+
+        it "returns the alabel" do
+          expect(call).to eq(alabel)
+          expect(call_alabel).to eq(alabel)
+          expect(call_ulabel).to eq(alabel)
+        end
+      end
+    end
+  end
+
+  context "with a trailing dot" do
+    let(:ulabel) { "a." }
+    let(:alabel) { "a." }
+
+    it "returns the alabel" do
+      expect(call).to eq(alabel)
+      expect(call_alabel).to eq(alabel)
+      expect(call_ulabel).to eq(alabel)
+    end
+  end
+
   context "with invalid domain dns length" do
     let(:ulabel) do
       %w[123456789012345678901234567890123456789012345678901234567890123
